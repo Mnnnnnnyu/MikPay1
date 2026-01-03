@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>MikBank</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #111;
+}
+.hidden { display: none; }
+.center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  width: 320px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.1);
+}
+input, button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+}
+button {
+  background: #4f6ef7;
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 8px;
+}
+header {
+  background: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-weight: bold; cursor: pointer; }
+.main {
+  padding: 20px;
+}
+.box {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+.settings, .admin {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.panel {
+  background: white;
+  padding: 20px;
+  width: 320px;
+  border-radius: 12px;
+}
+.close {
+  float: right;
+  cursor: pointer;
+}
+.dark body { background: #111; color: white; }
+.dark .card, .dark .box, .dark header, .dark .panel {
+  background: #1e1e1e;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUTH -->
+<div id="auth" class="center">
+  <div class="card">
+    <h2>MikBank</h2>
+    <input id="email" placeholder="Email">
+    <input id="pass" type="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
+    <button onclick="register()">Регистрация</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+<header>
+  <div class="logo" onclick="adminTap()">MikBank</div>
+  <button onclick="openSettings()">⚙️</button>
+</header>
+
+<div class="main">
+  <div class="box">Баланс: <b id="balance">0 ₽</b></div>
+  <div class="box">
+    <button onclick="addMoney()">Пополнить</button>
+    <button onclick="transfer()">Перевести</button>
+  </div>
+  <div class="box">
+    <b>История</b>
+    <div id="history"></div>
+  </div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="settings hidden">
+  <div class="panel">
+    <span class="close" onclick="closeSettings()">✖</span>
+    <h3>Настройки</h3>
+    <button onclick="toggleTheme()">Сменить тему</button>
+    <p>Техподдержка:<br>wwwwliii@outlook.com</p>
+    <button onclick="logout()">Выйти</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="admin hidden">
+  <div class="panel">
+    <span class="close" onclick="closeAdmin()">✖</span>
+    <h3>Финансовая панель</h3>
+    <p>Доход платформы: 0 ₽</p>
+    <p>Комиссия: 3.5%</p>
+  </div>
+</div>
+
+<script>
+let adminClicks = 0;
+
+function login(){
+  if(!email.value || !pass.value) return alert("Заполни поля");
+  localStorage.user = email.value;
+  showApp();
+}
+function register(){ login(); }
+
+function showApp(){
+  auth.classList.add('hidden');
+  app.classList.remove('hidden');
+}
+
+function openSettings(){ settings.classList.remove('hidden'); }
+function closeSettings(){ settings.classList.add('hidden'); }
+
+function addMoney(){
+  balance.textContent = "1000 ₽";
+  history.innerHTML += "<div>Пополнение +1000 ₽</div>";
+}
+function transfer(){
+  history.innerHTML += "<div>Перевод −100 ₽</div>";
+}
+
+function logout(){
+  localStorage.clear();
+  location.reload();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+}
+
+function adminTap(){
+  adminClicks++;
+  if(adminClicks >= 5){
+    const p = prompt("Пароль администратора");
+    if(p === "world703"){
+      admin.classList.remove('hidden');
+    }
+    adminClicks = 0;
+  }
+}
+function closeAdmin(){ admin.classList.add('hidden'); }
+
+if(localStorage.user) showApp();
+</script>
+
+</body>
+</html>
